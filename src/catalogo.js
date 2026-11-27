@@ -30,7 +30,7 @@ export function createCatalogRouter(db) {
       res.status(404).render('erro', { mensagem: 'Cadastro não encontrado.' });
       return null;
     }
-    // Os nomes de tabela vêm somente das rotas abaixo, nunca do formulário.
+    // O nome da tabela é fixado pela rota.
     const { rows: [record] } = await db.query(`SELECT * FROM ${table} WHERE id = $1`, [id]);
     if (!record) res.status(404).render('erro', { mensagem: 'Cadastro não encontrado.' });
     return record;

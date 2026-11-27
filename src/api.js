@@ -1,4 +1,3 @@
-// As rotas existentes continuam sendo a única implementação das regras de cadastro.
 export function apiAdapter(req, res, next) {
   if (!/^\/api(?:\/|$)/.test(req.url)) return next();
   req.isApi = true;

@@ -98,7 +98,7 @@ export function createCustomerRouter(db) {
     const client = await db.connect();
     try {
       await client.query('BEGIN');
-      // Ordem fixa: cliente, profissionais, depois catálogo; evita duas reservas simultâneas.
+      // Confere a disponibilidade sob bloqueio para evitar reserva dupla.
       await client.query('SELECT id FROM usuario WHERE id=$1 FOR UPDATE', [req.customerId]);
       await client.query(`SELECT p.id FROM profissional p WHERE p.id IN (SELECT profissional_id FROM vinculo_profissional_unidade WHERE unidade_id=$1) ORDER BY p.id FOR UPDATE`, [unidade]);
       const info = await summary(client, unidade, services);

@@ -53,7 +53,7 @@ export function createHistoryRouter(db) {
     try {
       await client.query('BEGIN');
       if (!(await client.query("SELECT id FROM usuario WHERE id=$1 AND perfil='CLIENTE' AND ativo FOR UPDATE", [cliente])).rowCount) invalid('Cliente ativo não encontrado.');
-      // Mesma ordem da reserva: cliente, profissionais e catálogo.
+      // Usa a mesma ordem de bloqueio da reserva.
       const responsaveis = [...new Set([profissional, ...extras.map(e => e.profissional ?? profissional)])];
       await client.query('SELECT id FROM profissional WHERE id=ANY($1::bigint[]) ORDER BY id FOR UPDATE', [responsaveis]);
       const { rows: [link] } = await client.query(`SELECT v.id FROM vinculo_profissional_unidade v JOIN profissional p ON p.id=v.profissional_id

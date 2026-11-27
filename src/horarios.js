@@ -25,7 +25,7 @@ export function createScheduleRouter(db) {
       await client.query('BEGIN');
       const { rows: [link] } = await client.query('SELECT * FROM vinculo_profissional_unidade WHERE id = $1', [body.vinculo]);
       if (!link) bad('Vínculo não encontrado.');
-      // Serializa as gravações de agenda do mesmo profissional, inclusive em unidades diferentes.
+      // Evita gravações simultâneas para o mesmo profissional.
       await client.query('SELECT id FROM profissional WHERE id = $1 FOR UPDATE', [link.profissional_id]);
       const { rowCount } = await client.query(`SELECT 1 FROM vinculo_profissional_unidade v JOIN unidade u ON u.id = v.unidade_id JOIN profissional p ON p.id = v.profissional_id WHERE v.id = $1 AND v.ativo AND u.ativa AND p.ativo FOR SHARE OF v, u`, [body.vinculo]);
       if (!rowCount) bad('O profissional e a unidade precisam estar ativos.');
